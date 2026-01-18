@@ -1,0 +1,95 @@
+# ============================================================================
+# ARGOCD APPLICATION MANIFEST (EXEMPLO)
+# ============================================================================
+# Este arquivo é um exemplo de como seria o manifest do ArgoCD Application
+# 
+# NOTA: Este arquivo não é usado automaticamente. O Application é criado
+# via API do ArgoCD através da action customizada do Backstage.
+# 
+# Este arquivo serve apenas como referência e documentação.
+# Para criar o Application diretamente via manifest, você pode:
+# 1. Usar kubectl apply -f application.yaml
+# 2. Ou colocá-lo em um repositório GitOps e fazer o ArgoCD observar esse repo
+# ============================================================================
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app3-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: app3
+    app.kubernetes.io/managed-by: backstage
+    app.kubernetes.io/environment: dev
+    app.kubernetes.io/team: app3
+  annotations:
+    backstage.io/created-by: scaffolder
+    backstage.io/team: app3
+spec:
+  project: default
+  
+  # Fonte: repositório Git que contém os manifests
+  source:
+    repoURL: https://github.com/app3.git  # Ajuste conforme necessário
+    targetRevision: main  # Branch ou tag
+    path: helm/app  # Caminho relativo aos manifests/Helm chart
+    helm:
+      valueFiles:
+        - values.yaml
+  
+  # Destino: onde a aplicação será implantada
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app3-dev
+  
+  # Política de sincronização
+  syncPolicy:
+    # Sincronização automática
+    automated:
+      prune: true      # Remove recursos quando não estão mais no Git
+      selfHeal: true   # Corrige desvios automaticamente
+    syncOptions:
+      - CreateNamespace=true  # Cria o namespace se não existir
+
+---
+# ============================================================================
+# PARA MÚLTIPLOS AMBIENTES
+# ============================================================================
+# Você pode criar múltiplos Applications para diferentes ambientes:
+# 
+# 1. app3-dev
+# 2. app3-staging
+# 3. app3-prod
+#
+# Cada um aponta para:
+# - Branch diferente (dev, staging, prod)
+# - Namespace diferente (app-dev, app-staging, app-prod)
+# - Valores diferentes do Helm (values-dev.yaml, values-staging.yaml, etc.)
+#
+# Exemplo para staging:
+# ---
+# apiVersion: argoproj.io/v1alpha1
+# kind: Application
+# metadata:
+#   name: app3-staging
+#   namespace: argocd
+# spec:
+#   project: default
+#   source:
+#     repoURL: https://github.com/app3.git
+#     targetRevision: staging  # Branch staging
+#     path: helm/app
+#     helm:
+#       valueFiles:
+#         - values-staging.yaml  # Valores específicos para staging
+#   destination:
+#     server: https://kubernetes.default.svc
+#     namespace: app3-staging
+#   syncPolicy:
+#     automated:
+#       prune: true
+#       selfHeal: true
+#     syncOptions:
+#       - CreateNamespace=true
+# ============================================================================
+

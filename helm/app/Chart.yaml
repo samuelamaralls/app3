@@ -1,0 +1,13 @@
+apiVersion: v2
+name: app3
+description: Helm Chart para app3 - Aplicação Kubernetes gerada via Backstage
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - kubernetes
+  - backstage
+  - app3
+maintainers:
+  - name: app3
+
